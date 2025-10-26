@@ -10,8 +10,10 @@ from .database import engine, get_db
 logging.basicConfig(level=getattr(logging, os.getenv("LOG_LEVEL", "INFO")))
 logger = logging.getLogger(__name__)
 
-# Create database tables
-models.Base.metadata.create_all(bind=engine)
+# Create database tables (only if not in test mode)
+import os
+if os.getenv("TESTING") != "1":
+    models.Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title="FastAPI ECS Demo",
@@ -38,8 +40,10 @@ async def health_check():
     """Health check endpoint for ALB"""
     try:
         # Test database connection
+        from sqlalchemy import text
         db = next(get_db())
-        db.execute("SELECT 1")
+        db.execute(text("SELECT 1"))
+        db.close()
         return {"status": "healthy", "database": "connected"}
     except Exception as e:
         logger.error(f"Health check failed: {e}")
@@ -48,7 +52,7 @@ async def health_check():
 @app.post("/items/", response_model=schemas.Item)
 def create_item(item: schemas.ItemCreate, db: Session = Depends(get_db)):
     """Create a new item"""
-    db_item = models.Item(**item.dict())
+    db_item = models.Item(**item.model_dump())
     db.add(db_item)
     db.commit()
     db.refresh(db_item)
