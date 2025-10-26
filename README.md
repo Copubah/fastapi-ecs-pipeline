@@ -49,6 +49,8 @@ This project demonstrates a production-ready CI/CD pipeline for a FastAPI applic
 3. Update Terraform variables in `terraform/variables.tf`
 4. Push to main branch to trigger deployment
 
+Note: GitHub Actions CI/CD pipeline is configured and ready to deploy.
+
 ## Environment Variables
 
 ### GitHub Secrets Required
