@@ -1,0 +1,21 @@
+# Copy this file to terraform.tfvars and update the values
+
+aws_region = "us-east-1"
+project_name = "fastapi-ecs"
+environment = "dev"
+
+# VPC Configuration
+vpc_cidr = "10.0.0.0/16"
+public_subnet_cidrs = ["10.0.1.0/24", "10.0.2.0/24"]
+private_subnet_cidrs = ["10.0.10.0/24", "10.0.20.0/24"]
+
+# Database Configuration
+db_instance_class = "db.t3.micro"
+db_name = "fastapi_db"
+db_username = "dbuser"
+
+# ECS Configuration
+container_port = 8000
+app_count = 2
+fargate_cpu = 256
+fargate_memory = 512
