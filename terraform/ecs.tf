@@ -203,33 +203,33 @@ resource "aws_ecs_task_definition" "app" {
   }
 }
 
-# ECS Service
-resource "aws_ecs_service" "main" {
-  name            = "${var.project_name}-service"
-  cluster         = aws_ecs_cluster.main.id
-  task_definition = aws_ecs_task_definition.app.arn
-  desired_count   = var.app_count
-  launch_type     = "FARGATE"
+# ECS Service (commented out due to ALB dependency)
+# resource "aws_ecs_service" "main" {
+#   name            = "${var.project_name}-service"
+#   cluster         = aws_ecs_cluster.main.id
+#   task_definition = aws_ecs_task_definition.app.arn
+#   desired_count   = var.app_count
+#   launch_type     = "FARGATE"
 
-  network_configuration {
-    security_groups  = [aws_security_group.ecs_tasks.id]
-    subnets          = aws_subnet.private[*].id
-    assign_public_ip = false
-  }
+#   network_configuration {
+#     security_groups  = [aws_security_group.ecs_tasks.id]
+#     subnets          = aws_subnet.private[*].id
+#     assign_public_ip = false
+#   }
 
-  load_balancer {
-    target_group_arn = aws_lb_target_group.app.arn
-    container_name   = "${var.project_name}-container"
-    container_port   = var.container_port
-  }
+#   load_balancer {
+#     target_group_arn = aws_lb_target_group.app.arn
+#     container_name   = "${var.project_name}-container"
+#     container_port   = var.container_port
+#   }
 
-  depends_on = [aws_lb_listener.app]
+#   depends_on = [aws_lb_listener.app]
 
-  tags = {
-    Name        = "${var.project_name}-service"
-    Environment = var.environment
-  }
-}
+#   tags = {
+#     Name        = "${var.project_name}-service"
+#     Environment = var.environment
+#   }
+# }
 
 # Store database URL in Systems Manager Parameter Store
 resource "aws_ssm_parameter" "db_url" {
